@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер ОГЭ Задание №10 | Множества</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 750px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 { font-size: 28px; margin-bottom: 10px; color: #2c3e50; }
+        .progress { font-size: 14px; color: #7f8c8d; margin-bottom: 20px; }
+        .task-info {
+            font-size: 18px;
+            margin-bottom: 25px;
+            background: #eef2f5;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #3498db;
+            text-align: left;
+        }
+        .math-notation {
+            font-weight: bold;
+            font-family: 'Times New Roman', serif;
+            font-size: 26px;
+        }
+        .task-description { font-size: 15px; color: #555; margin-top: 10px; }
+        #canvas-wrapper {
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+            border: 3px solid #3498db;
+            border-radius: 12px;
+            background: #fff;
+        }
+        canvas {
+            width: 100%;
+            display: block;
+            cursor: pointer;
+        }
+        .feedback {
+            margin-top: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .feedback.success { color: #27ae60; background: #d5f5e3; }
+        .feedback.error { color: #c0392b; background: #fadbd8; }
+        .feedback.info { color: #7f8c8d; background: #f8f9fa; }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .btn-check { background: #27ae60; color: white; }
+        .btn-check:hover { background: #229954; }
+        .btn-next { background: #3498db; color: white; display: none; }
+        .btn-next:hover { background: #2980b9; }
+        .btn-show { background: #f39c12; color: white; }
+        .btn-show:hover { background: #e67e22; }
+        .score { background: #3498db; color: white; padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-left: 10px; }
+        .correct-answer {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            display: none;
+            font-size: 16px;
+        }
+        /* ЧЕРТА НАД ВЫРАЖЕНИЕМ */
+        .overline-full {
+            text-decoration: overline;
+            display: inline-block;
+            padding: 0 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ОГЭ Задание №10</h1>
+    <div class="progress">
+        Задача <span id="task-num">1</span> из <span id="total">10</span>
+        <span class="score" id="score">✓ 0</span>
+    </div>
+    
+    <div class="task-info">
+        <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 8px;">Закрасьте область:</div>
+        <div class="math-notation" id="expression"></div>
+        <div class="task-description" id="desc"></div>
+    </div>
+
+    <div id="canvas-wrapper">
+        <canvas id="venn" width="500" height="350"></canvas>
+    </div>
+
+    <div class="correct-answer" id="correctAnswer"></div>
+
+    <div class="feedback info" id="feedback">Кликните на область диаграммы</div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="check()">✓ Проверить</button>
+        <button class="btn-show" onclick="showCorrectAnswer()">👁 Показать ответ</button>
+        <button class="btn-next" id="nextBtn" onclick="next()">→ Далее</button>
+    </div>
+</div>
+
+<script>
+// 10 задач СТРОГО по шпаргалке Светланы Быковой @interactiv_matematika
+// Область 1 = только A (левый полумесяц)
+// Область 2 = пересечение (средняя линза)
+// Область 3 = только B (правый полумесяц)
+// Область 4 = вне кругов (фон)
+const tasks = [
+    { 
+        expr: "A", 
+        desc: "Берем все, что принадлежит области А", 
+        correct: [1, 2],
+        answerText: "Области: 1 + 2 = весь круг A"
+    },
+    { 
+        expr: "B", 
+        desc: "Берем все, что принадлежит области В", 
+        correct: [2, 3],
+        answerText: "Области: 2 + 3 = весь круг B"
+    },
+    { 
+        expr: "A ∪ B", 
+        desc: "Объединение событий А и В. Берем все, что внутри областей А ИЛИ В", 
+        correct: [1, 2, 3],
+        answerText: "Области: 1 + 2 + 3 = оба круга целиком"
+    },
+    { 
+        expr: "A ∩ B", 
+        desc: "Пересечение событий А и В. Берем все, что в пересечении областей А И В", 
+        correct: [2],
+        answerText: "Область: 2 (средняя овальная область - пересечение)"
+    },
+    { 
+        expr: "Ā ∩ B", 
+        desc: "Произошло В И не произошло А. Берем область В, но без области пересечения, то есть исключаем А", 
+        correct: [3],
+        answerText: "Область: 3 (правый полумесяц - только B)"
+    },
+    { 
+        expr: "A ∩ B̄", 
+        desc: "Произошло А И не произошло В. Берем область А, но без области пересечения, то есть исключаем В", 
+        correct: [1],
+        answerText: "Область: 1 (левый полумесяц - только A)"
+    },
+    { 
+        expr: "Ā ∪ B", 
+        desc: "Произошло В ИЛИ не произошло А. Берем область В и все, что находится за пределами А", 
+        correct: [2, 3, 4],
+        answerText: "Области: 2 + 3 (круг B) + 4 (всё вне круга A)"
+    },
+    { 
+        expr: "A ∪ B̄", 
+        desc: "Произошло А ИЛИ не произошло В. Берем область А и все, что находится за пределами В", 
+        correct: [1, 2, 4],
+        answerText: "Области: 1 + 2 (круг A) + 4 (всё вне круга B)"
+    },
+    { 
+        expr: "<span class='overline-full'>A ∩ B</span>", 
+        desc: "Отрицание пересечения событий А и В. Берем все, что не является их пересечением", 
+        correct: [1, 3, 4],
+        answerText: "Области: 1 + 3 + 4 = всё КРОМЕ области 2 (пересечения)"
+    },
+    { 
+        expr: "<span class='overline-full'>A ∪ B</span>", 
+        desc: "Отрицание объединения событий А и В. Берем все, что не является их объединением", 
+        correct: [4],
+        answerText: "Область: 4 (только вне обоих кругов - фон)"
+    }
+];
+
+const canvas = document.getElementById('venn');
+const ctx = canvas.getContext('2d');
+const centerX = 250;
+const centerY = 175;
+const radius = 100;
+const circleA = { x: centerX - 50, y: centerY, r: radius };
+const circleB = { x: centerX + 50, y: centerY, r: radius };
+
+let idx = 0;
+let selectedRegions = new Set();
+let score = 0;
+let answerShown = false;
+
+function init() {
+    document.getElementById('total').textContent = tasks.length;
+    loadTask();
+    canvas.addEventListener('click', handleCanvasClick);
+}
+
+function drawDiagram() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Шаг 1: Рисуем фон (область 4)
+    if (selectedRegions.has(4)) {
+        ctx.fillStyle = '#3498db';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    
+    // Шаг 2: Рисуем область 1 (только A)
+    if (selectedRegions.has(1)) {
+        ctx.fillStyle = '#3498db';
+        ctx.beginPath();
+        ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+    
+    // Шаг 3: Рисуем область 3 (только B)
+    if (selectedRegions.has(3)) {
+        ctx.fillStyle = '#3498db';
+        ctx.beginPath();
+        ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+    
+    // Шаг 4: Рисуем область 2 (пересечение)
+    if (selectedRegions.has(2)) {
+        ctx.fillStyle = '#3498db';
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+    
+    // Шаг 5: Контуры кругов
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(circleA.x, circleA.y, circleA.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(circleB.x, circleB.y, circleB.r, 0, Math.PI * 2);
+    ctx.stroke();
+    
+    // Шаг 6: Подписи
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 26px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('A', circleA.x - 40, circleA.y);
+    ctx.fillText('B', circleB.x + 40, circleA.y);
+}
+
+function handleCanvasClick(e) {
+    if (document.getElementById('nextBtn').style.display === 'inline-block' || answerShown) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    
+    const x = (e.clientX - rect.left) * scaleX;
+    const y = (e.clientY - rect.top) * scaleY;
+    
+    const distA = Math.sqrt((x - circleA.x) ** 2 + (y - circleA.y) ** 2);
+    const distB = Math.sqrt((x - circleB.x) ** 2 + (y - circleB.y) ** 2);
+    
+    const inA = distA < circleA.r;
+    const inB = distB < circleB.r;
+    
+    let region;
+    if (inA && inB) region = 2;
+    else if (inA) region = 1;
+    else if (inB) region = 3;
+    else region = 4;
+    
+    toggleRegion(region);
+}
+
+function toggleRegion(region) {
+    if (selectedRegions.has(region)) {
+        selectedRegions.delete(region);
+    } else {
+        selectedRegions.add(region);
+    }
+    drawDiagram();
+    updateFeedback();
+}
+
+function updateFeedback() {
+    const names = {
+        1: '1 (только A)',
+        2: '2 (пересечение)',
+        3: '3 (только B)',
+        4: '4 (вне кругов)'
+    };
+    const selected = [...selectedRegions].map(r => names[r]).join(', ');
+    const msg = selected.length > 0 ? `Выбрано: ${selected}` : 'Кликните на область диаграммы';
+    feedback(msg, 'info');
+}
+
+function check() {
+    if (selectedRegions.size === 0) {
+        feedback('✗ Выберите область!', 'error');
+        return;
+    }
+    
+    const correct = new Set(tasks[idx].correct);
+    const isCorrect = selectedRegions.size === correct.size && 
+                      [...selectedRegions].every(v => correct.has(v));
+    
+    if (isCorrect) {
+        feedback('✓ Верно! Отличная работа.', 'success');
+        score++;
+        document.getElementById('score').textContent = '✓ ' + score;
+        document.querySelector('.btn-check').style.display = 'none';
+        document.querySelector('.btn-show').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'inline-block';
+    } else {
+        feedback('✗ Неверно. Попробуйте ещё раз или нажмите "Показать ответ"', 'error');
+    }
+}
+
+function showCorrectAnswer() {
+    answerShown = true;
+    selectedRegions = new Set(tasks[idx].correct);
+    drawDiagram();
+    
+    const correctDiv = document.getElementById('correctAnswer');
+    correctDiv.innerHTML = `<strong>Правильный ответ:</strong><br>${tasks[idx].answerText}`;
+    correctDiv.style.display = 'block';
+    
+    feedback('✓ Правильный ответ показан. Нажмите "Далее" для продолжения.', 'success');
+    document.querySelector('.btn-check').style.display = 'none';
+    document.querySelector('.btn-show').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function next() {
+    idx++;
+    if (idx < tasks.length) {
+        loadTask();
+    } else {
+        showResults();
+    }
+}
+
+function loadTask() {
+    document.getElementById('task-num').textContent = idx + 1;
+    document.getElementById('expression').innerHTML = tasks[idx].expr;
+    document.getElementById('desc').textContent = tasks[idx].desc;
+    selectedRegions.clear();
+    answerShown = false;
+    drawDiagram();
+    document.getElementById('correctAnswer').style.display = 'none';
+    feedback('Кликните на область диаграммы', 'info');
+    document.querySelector('.btn-check').style.display = 'inline-block';
+    document.querySelector('.btn-show').style.display = 'inline-block';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+
+function showResults() {
+    const pct = Math.round(score / tasks.length * 100);
+    let emoji = pct === 100 ? '🏆' : pct >= 75 ? '🎉' : pct >= 50 ? '👍' : '📚';
+    let msg = pct === 100 ? 'Идеально!' : pct >= 75 ? 'Отлично!' : pct >= 50 ? 'Хорошо!' : 'Повторите материал';
+    
+    document.querySelector('.task-info').innerHTML = `
+        <div style="font-size: 32px;">${emoji} ${score} из ${tasks.length}</div>
+        <div style="margin-top:10px;">${pct}% правильно</div>
+        <div style="margin-top:10px;">${msg}</div>
+    `;
+    document.getElementById('canvas-wrapper').style.display = 'none';
+    document.getElementById('correctAnswer').style.display = 'none';
+    document.querySelector('.controls').innerHTML = `
+        <button onclick="location.reload()" style="background:#9b59b6;color:white;padding:14px 32px;font-size:17px;border:none;border-radius:8px;cursor:pointer">↻ Заново</button>
+    `;
+    document.getElementById('feedback').style.display = 'none';
+}
+
+function feedback(msg, type) {
+    const el = document.getElementById('feedback');
+    el.textContent = msg;
+    el.className = `feedback ${type}`;
+}
+
+init();
+</script>
+
+</body>
+</html>
