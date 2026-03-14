@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Редактор тренажёра ОГЭ №10</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #fff;
+        }
+        .editor {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .section h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: #ffd700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .field {
+            flex: 1;
+            min-width: 200px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        select, input[type="color"], input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: rgba(0,0,0,0.2);
+            color: #fff;
+            font-size: 14px;
+        }
+        select option {
+            background: #2d3436;
+            color: #fff;
+        }
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .colors {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .color-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .color-btn:hover, .color-btn.active {
+            border-color: #ffd700;
+            transform: scale(1.1);
+        }
+        .btn {
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,136,0.5);
+        }
+        .output {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        .output h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        .code {
+            background: #0f0f1e;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #68d391;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .copy-btn {
+            background: linear-gradient(135deg, #ff6b00, #ff00ff);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: auto;
+        }
+        .preview-note {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        @media (max-width: 600px) {
+            .row { flex-direction: column; gap: 10px; }
+            .field { min-width: 100%; }
+            h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="editor">
+    <h1>🎨 Редактор тренажёра ОГЭ №10</h1>
+    
+    <div class="section">
+        <h3>🎨 Оформление</h3>
+        <div class="row">
+            <div class="field">
+                <label>Тема</label>
+                <select id="theme">
+                    <option value="cyberpunk">Cyberpunk Neon</option>
+                    <option value="space">Космос</option>
+                    <option value="rts">RTS Strategy</option>
+                    <option value="esports" selected>Kиберспорт</option>
+                    <option value="retro">Ретро 8-бит</option>
+                    <option value="science">Лаборатория</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Заголовок</label>
+                <input type="text" id="title" value="ОГЭ Задание №10">
+            </div>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label>Основной цвет</label>
+                <input type="color" id="primary" value="#00ffff">
+                <div class="colors">
+                    <div class="color-btn active" style="background:#00ffff" onclick="setColor('#00ffff','primary',this)"></div>
+                    <div class="color-btn" style="background:#ff00ff" onclick="setColor('#ff00ff','primary',this)"></div>
+                    <div class="color-btn" style="background:#00ff88" onclick="setColor('#00ff88','primary',this)"></div>
+                    <div class="color-btn" style="background:#ff6b00" onclick="setColor('#ff6b00','primary',this)"></div>
+                    <div class="color-btn" style="background:#8a2be2" onclick="setColor('#8a2be2','primary',this)"></div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Второй цвет</label>
+                <input type="color" id="secondary" value="#ff00ff">
+            </div>
+            <div class="field">
+                <label>Цвет зон</label>
+                <input type="color" id="zoneColor" value="#00ff00">
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>📚 Задачи</h3>
+        <div class="row">
+            <div class="field">
+                <label>Порядок</label>
+                <select id="order">
+                    <option value="seq">По порядку</option>
+                    <option value="rand">Вперемешку</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Количество</label>
+                <select id="count">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="12">12</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>⚙️ Настройки</h3>
+        <div class="checkbox">
+            <input type="checkbox" id="sound" checked>
+            <label for="sound">Звуки</label>
+        </div>
+        <div class="checkbox">
+            <input type="checkbox" id="streak" checked>
+            <label for="streak">Счётчик серии</label>
+        </div>
+        <div class="checkbox">
+            <input type="checkbox" id="hints" checked>
+            <label for="hints">Кнопка подсказки</label>
+        </div>
+        <div class="checkbox">
+            <input type="checkbox" id="embed">
+            <label for="embed">Режим для Genially (без рамки)</label>
+        </div>
+    </div>
+    
+    <button class="btn" onclick="generate()">🚀 Сгенерировать код</button>
+    
+    <div class="output" id="output">
+        <h3>📋 Код для Genially</h3>
+        <div class="code" id="code"></div>
+        <button class="copy-btn" onclick="copy()">📋 Копировать</button>
+        <p class="preview-note">💡 Вставьте этот код в Genially как "Embed" → "Iframe"</p>
+    </div>
+</div>
+
+<script>
+const themes = {
+    cyberpunk: { bg: '#0a0a0f', font: "'Rajdhani',sans-serif" },
+    space: { bg: '#0a0e27', font: "'Orbitron',sans-serif" },
+    rts: { bg: '#2c241b', font: "'Press Start 2P',cursive" },
+    esports: { bg: '#1a1a2e', font: "'Rajdhani',sans-serif" },
+    retro: { bg: '#1a1a2e', font: "'Press Start 2P',cursive" },
+    science: { bg: '#0c1821', font: "'Roboto Mono',monospace" }
+};
+
+const tasks = [
+    {expr:"A",c:[1,2]}, {expr:"B",c:[2,3]}, {expr:"A∪B",c:[1,2,3]},
+    {expr:"A∩B",c:[2]}, {expr:"Ā∩B",c:[3]}, {expr:"A∩B̄",c:[1]},
+    {expr:"Ā∪B",c:[2,3,4]}, {expr:"A∪B̄",c:[1,2,4]},
+    {expr:"Ā∩B̄",c:[1,3,4]}, {expr:"Ā∪B̄",c:[4]}
+];
+
+function setColor(val,id,el) {
+    document.getElementById(id).value = val;
+    document.querySelectorAll(`.color-btn[onclick*="${id}"]`).forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function shuffle(a) {
+    for(let i=a.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+}
+
+function generate() {
+    const s = {
+        theme: document.getElementById('theme').value,
+        title: document.getElementById('title').value,
+        primary: document.getElementById('primary').value,
+        secondary: document.getElementById('secondary').value,
+        zone: document.getElementById('zoneColor').value,
+        order: document.getElementById('order').value,
+        count: parseInt(document.getElementById('count').value),
+        sound: document.getElementById('sound').checked,
+        streak: document.getElementById('streak').checked,
+        hints: document.getElementById('hints').checked,
+        embed: document.getElementById('embed').checked
+    };
+    
+    const th = themes[s.theme];
+    let tks = s.order==='rand' ? shuffle([...tasks]).slice(0,s.count) : tasks.slice(0,s.count);
+    
+    const trainer = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${s.title}</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:${th.font};background:${th.bg};min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px;color:#fff}${s.embed?'':' .container{background:rgba(255,255,255,0.05);border:3px solid '+s.primary+';border-radius:15px;padding:20px;max-width:600px;width:100%;text-align:center;box-shadow:0 0 30px '+s.primary+'40}'}h1{font-size:20px;margin-bottom:12px;color:${s.primary};text-shadow:0 0 15px ${s.primary}80}.progress{font-size:11px;color:${s.secondary};margin-bottom:15px}.task-info{background:rgba(0,0,0,0.3);border-left:4px solid ${s.secondary};padding:12px;margin-bottom:15px;text-align:left;border-radius:6px}.math{font-size:22px;color:${s.primary};margin:8px 0}#cw{background:#000;border:3px solid ${s.primary};border-radius:8px;margin:15px auto;max-width:400px}canvas{width:100%;display:block;cursor:pointer}.fb{margin-top:15px;font-size:14px;font-weight:700;padding:12px;border-radius:6px}.fb.s{background:${s.zone}30;color:${s.zone};border:2px solid ${s.zone}}.fb.e{background:#f003;color:#f66;border:2px solid #f00}.ctrl{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}button{font-family:${th.font};font-size:13px;padding:10px 18px;border:2px solid ${s.primary};border-radius:6px;cursor:pointer;background:${s.primary}20;color:${s.primary};transition:all.3s}button:hover{background:${s.primary}40;transform:translateY(-2px)}.ov{text-decoration:overline}</style></head><body>${s.embed?'':'<div class="container">'}<h1>${s.title}</h1><div class="progress">Task <span id="tn">1</span>/<span id="tt">${tks.length}</span>${s.streak?' 🔥<span id="st">0</span>':''}</div><div class="task-info"><div style="color:${s.secondary};margin-bottom:8px">Select zone:</div><div class="math" id="ex"></div></div><div id="cw"><canvas id="cv" width="400" height="320"></canvas></div><div class="fb info" id="fb">Click to start</div><div class="ctrl"><button onclick="ck()">✓ Check</button>${s.hints?'<button onclick="sh()">? Hint</button>':''}<button id="nb" onclick="nx()" style="display:none">→ Next</button></div>${s.embed?'':'</div>'}<script>const tks=${JSON.stringify(tks)},cv=document.getElementById('cv'),ctx=cv.getContext('2d'),cx=200,cy=160,r=90,cA={x:cx-50,y:cy,r:r},cB={x:cx+50,y:cy,r:r};let i=0,sel=new Set,ans=false;function init(){document.getElementById('tt').textContent=tks.length;load();cv.addEventListener('click',clk)}function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);if(sel.has(4)){ctx.fillStyle='${s.zone}';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.fill()}if(sel.has(1)){ctx.fillStyle='${s.zone}';ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.clip();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.fill();ctx.restore()}if(sel.has(3)){ctx.fillStyle='${s.zone}';ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.clip();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.fill();ctx.restore()}if(sel.has(2)){ctx.fillStyle='${s.zone}';ctx.save();ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.clip();ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.fill();ctx.restore()}ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cA.x,cA.y,cA.r,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cB.x,cB.y,cB.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',cA.x-35,cA.y);ctx.fillText('B',cB.x+35,cA.y)}function clk(e){if(document.getElementById('nb').style.display==='inline-block'||ans)return;const rc=cv.getBoundingClientRect(),sx=cv.width/rc.width,sy=cv.height/rc.height,x=(e.clientX-rc.left)*sx,y=(e.clientY-rc.top)*sy,dA=Math.sqrt((x-cA.x)**2+(y-cA.y)**2),dB=Math.sqrt((x-cB.x)**2+(y-cB.y)**2),inA=dA<cA.r,inB=dB<cB.r;let rg;if(inA&&inB)rg=2;else if(inA)rg=1;else if(inB)rg=3;else rg=4;tog(rg)}function tog(rg){if(sel.has(rg))sel.delete(rg);else sel.add(rg);draw();upd()}function upd(){const nm={1:'Zone 1',2:'Zone 2',3:'Zone 3',4:'Outside'},sl=[...sel].map(r=>nm[r]).join(', ');fb(sl?'Selected: '+sl:'Click to start','info')}function ck(){if(sel.size===0){fb('Select a zone!','e');return}const cr=new Set(tks[i].c),ok=sel.size===cr.size&&[...sel].every(v=>cr.has(v));if(ok){fb('✓ Correct!','s');${s.streak?'document.getElementById(\'st\').textContent=parseInt(document.getElementById(\'st\').textContent)+1;':''}document.getElementById('nb').style.display='inline-block';event.target.style.display='none'}else{${s.streak?'document.getElementById(\'st\').textContent=0;':''}fb('✗ Wrong! Try again','e')}}function sh(){ans=true;sel=new Set(tks[i].c);draw();fb('✓ Answer shown','s');document.getElementById('nb').style.display='inline-block';event.target.style.display='none'}function nx(){i++;if(i<tks.length)load();else end()}function load(){document.getElementById('tn').textContent=i+1;document.getElementById('ex').innerHTML=tks[i].expr;sel.clear();ans=false;draw();fb('Click to start','info');document.querySelectorAll('button[onclick="ck()"]').forEach(b=>b.style.display='inline-block');${s.hints?'document.querySelectorAll(\'button[onclick="sh()"]\').forEach(b=>b.style.display=\'inline-block\');':''}document.getElementById('nb').style.display='none'}function end(){document.querySelector('.task-info').innerHTML='<div style="font-size:24px;color:${s.zone};text-align:center">🏆 Done!</div><div style="text-align:center;margin-top:10px">Score: '+document.getElementById('st').textContent+'/'+tks.length+'</div>';document.getElementById('cw').style.display='none';document.querySelector('.ctrl').innerHTML='<button onclick="location.reload()">↻ Restart</button>';document.getElementById('fb').style.display='none'}function fb(mg,tp){const el=document.getElementById('fb');el.textContent=mg;el.className='fb '+tp}init();<\/script></body></html>`;
+    
+    const iframe = `<iframe srcdoc="${trainer.replace(/"/g,'&quot;')}" style="width:100%;height:${s.embed?'600':'700'}px;border:none;" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>`;
+    
+    document.getElementById('code').textContent = iframe;
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('output').scrollIntoView({behavior:'smooth'});
+}
+
+function copy() {
+    const code = document.getElementById('code').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        alert('✅ Скопировано! Вставьте в Genially: Embed → Iframe');
+    });
+}
+</script>
+
+</body>
+</html>
